@@ -65,14 +65,69 @@ html {
 }
 
 body {
+  position: relative;
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: var(--cream);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(244, 185, 66, 0.22), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(232, 93, 44, 0.16), transparent 60%),
+    radial-gradient(1000px 700px at 50% 120%, rgba(45, 95, 63, 0.14), transparent 60%),
+    var(--cream);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle paper texture laid over the whole page, behind content. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.12  0 0 0 0 0.11  0 0 0 0 0.09  0 0 0 0.6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* Floating maple leaves drifting across the background. Purely decorative. */
+.ambient-leaves {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ambient-leaves span {
+  position: absolute;
+  top: -10vh;
+  font-size: 28px;
+  opacity: 0;
+  animation: leaf-drift linear infinite;
+  filter: drop-shadow(0 4px 6px rgba(31, 27, 22, 0.08));
+}
+
+.ambient-leaves span:nth-child(1)  { left:  8%; animation-duration: 22s; animation-delay:  0s;  font-size: 26px; }
+.ambient-leaves span:nth-child(2)  { left: 22%; animation-duration: 28s; animation-delay: -6s;  font-size: 20px; }
+.ambient-leaves span:nth-child(3)  { left: 37%; animation-duration: 34s; animation-delay: -14s; font-size: 32px; }
+.ambient-leaves span:nth-child(4)  { left: 55%; animation-duration: 26s; animation-delay: -3s;  font-size: 22px; }
+.ambient-leaves span:nth-child(5)  { left: 68%; animation-duration: 30s; animation-delay: -11s; font-size: 28px; }
+.ambient-leaves span:nth-child(6)  { left: 83%; animation-duration: 24s; animation-delay: -18s; font-size: 24px; }
+.ambient-leaves span:nth-child(7)  { left: 92%; animation-duration: 32s; animation-delay: -8s;  font-size: 18px; }
+
+@keyframes leaf-drift {
+  0%   { transform: translate3d(0, -10vh, 0) rotate(0deg);     opacity: 0;   }
+  10%  { opacity: 0.55; }
+  50%  { transform: translate3d(40px, 55vh, 0) rotate(180deg); opacity: 0.45; }
+  90%  { opacity: 0.4;  }
+  100% { transform: translate3d(-20px, 115vh, 0) rotate(360deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-leaves { display: none; }
 }
 
 button,
@@ -137,6 +192,14 @@ h3 {
   box-shadow: var(--shadow-soft);
 }
 
+.app-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .brand {
   display: flex;
   align-items: baseline;
@@ -152,6 +215,42 @@ h3 {
   color: var(--maple);
   font-style: italic;
   font-weight: 400;
+}
+
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  color: var(--ink);
+  background: var(--cream-paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-full);
+  box-shadow: var(--shadow-paper-sm);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 100ms ease, box-shadow 100ms ease, background-color 200ms ease;
+}
+
+.sound-toggle:hover {
+  background: var(--sunshine-soft);
+}
+
+.sound-toggle:active {
+  box-shadow: none;
+  transform: translate(2px, 2px);
+}
+
+.sound-toggle[data-on="true"] {
+  background: var(--sunshine);
+}
+
+.sound-toggle span {
+  font-size: 16px;
+  line-height: 1;
 }
 
 .mode-toggle {
@@ -1384,10 +1483,20 @@ h3 {
     font-size: 25px;
   }
 
+  .app-header-actions {
+    flex-direction: column;
+    gap: var(--s-2);
+    align-items: stretch;
+  }
+
   .mode-toggle {
     width: 100%;
     max-width: 280px;
     margin: 0 auto;
+  }
+
+  .sound-toggle {
+    align-self: center;
   }
 
   .mode-toggle button {

@@ -1,11 +1,45 @@
 import "../shared/theme.css";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Browse } from "../market/Browse";
 import { Village } from "../sellers/Village";
 import { ApiClient, ApiError, User } from "../shared/api";
 import { SESSION_KEYS, SessionStore } from "../shared/session";
 import { FakeApiClient } from "../shared/fake-api";
+import { getSound } from "../shared/sound";
 import { ModeProvider, useMode } from "./mode";
+
+function AmbientLeaves() {
+  return (
+    <div className="ambient-leaves" aria-hidden="true">
+      <span>🍁</span>
+      <span>🍂</span>
+      <span>🍁</span>
+      <span>🌿</span>
+      <span>🍂</span>
+      <span>🍁</span>
+      <span>🌿</span>
+    </div>
+  );
+}
+
+function SoundToggle() {
+  const sound = getSound();
+  const state = useSyncExternalStore(sound.subscribe, sound.getState, () => "muted");
+  const on = state === "on";
+  return (
+    <button
+      type="button"
+      className="sound-toggle"
+      data-on={on}
+      aria-pressed={on}
+      aria-label={on ? "关闭声音" : "打开声音"}
+      onClick={() => sound.setState(on ? "muted" : "on")}
+    >
+      <span aria-hidden="true">{on ? "🔊" : "🔇"}</span>
+      {on ? "音乐" : "静音"}
+    </button>
+  );
+}
 
 function ModeToggle() {
   const { mode, setMode } = useMode();
@@ -39,6 +73,16 @@ function AppShell({ api, session }: { api: ApiClient; session?: SessionStore }) 
   const [seller, setSellerState] = useState<User | null>(null);
   const [buyer, setBuyer] = useState<User | null>(null);
   const pendingBuyer = useRef<Promise<string> | null>(null);
+
+  // Global click sound: any <button> press triggers a soft tock when sound is on.
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent): void => {
+      const target = event.target as Element | null;
+      if (target?.closest("button")) getSound().playClick();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
 
   // Restore the accounts this browser owns, so a refresh keeps the village.
   useEffect(() => {
@@ -90,27 +134,33 @@ function AppShell({ api, session }: { api: ApiClient; session?: SessionStore }) 
   }, [api, buyer, session]);
 
   return (
-    <div className="app-shell">
-      <header className="app-header">
-        <h1 className="brand" aria-label="MapleTime">
-          <span>Maple</span>
-          <span>Time</span>
-        </h1>
-        <ModeToggle />
-      </header>
-      <main>
-        {mode === "buy" ? (
-          <Browse
-            api={api}
-            buyerId={buyer?.id ?? null}
-            ensureBuyer={ensureBuyer}
-            ownSellerId={seller?.id ?? null}
-          />
-        ) : (
-          <Village api={api} seller={seller} onSellerCreated={setSeller} />
-        )}
-      </main>
-    </div>
+    <>
+      <AmbientLeaves />
+      <div className="app-shell">
+        <header className="app-header">
+          <h1 className="brand" aria-label="MapleTime">
+            <span>Maple</span>
+            <span>Time</span>
+          </h1>
+          <div className="app-header-actions">
+            <ModeToggle />
+            <SoundToggle />
+          </div>
+        </header>
+        <main>
+          {mode === "buy" ? (
+            <Browse
+              api={api}
+              buyerId={buyer?.id ?? null}
+              ensureBuyer={ensureBuyer}
+              ownSellerId={seller?.id ?? null}
+            />
+          ) : (
+            <Village api={api} seller={seller} onSellerCreated={setSeller} />
+          )}
+        </main>
+      </div>
+    </>
   );
 }
 
