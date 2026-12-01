@@ -70,9 +70,9 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(244, 185, 66, 0.22), transparent 60%),
-    radial-gradient(900px 500px at 110% 10%, rgba(232, 93, 44, 0.16), transparent 60%),
-    radial-gradient(1000px 700px at 50% 120%, rgba(45, 95, 63, 0.14), transparent 60%),
+    radial-gradient(1200px 600px at 10% -10%, rgba(244, 185, 66, 0.35), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(232, 93, 44, 0.24), transparent 60%),
+    radial-gradient(1000px 700px at 50% 120%, rgba(45, 95, 63, 0.22), transparent 60%),
     var(--cream);
   background-attachment: fixed;
   color: var(--ink);
@@ -107,22 +107,23 @@ body::before {
   font-size: 28px;
   opacity: 0;
   animation: leaf-drift linear infinite;
-  filter: drop-shadow(0 4px 6px rgba(31, 27, 22, 0.08));
+  filter: drop-shadow(0 4px 6px rgba(31, 27, 22, 0.12));
+  will-change: transform, opacity;
 }
 
-.ambient-leaves span:nth-child(1)  { left:  8%; animation-duration: 22s; animation-delay:  0s;  font-size: 26px; }
-.ambient-leaves span:nth-child(2)  { left: 22%; animation-duration: 28s; animation-delay: -6s;  font-size: 20px; }
-.ambient-leaves span:nth-child(3)  { left: 37%; animation-duration: 34s; animation-delay: -14s; font-size: 32px; }
-.ambient-leaves span:nth-child(4)  { left: 55%; animation-duration: 26s; animation-delay: -3s;  font-size: 22px; }
-.ambient-leaves span:nth-child(5)  { left: 68%; animation-duration: 30s; animation-delay: -11s; font-size: 28px; }
-.ambient-leaves span:nth-child(6)  { left: 83%; animation-duration: 24s; animation-delay: -18s; font-size: 24px; }
-.ambient-leaves span:nth-child(7)  { left: 92%; animation-duration: 32s; animation-delay: -8s;  font-size: 18px; }
+.ambient-leaves span:nth-child(1)  { left:  6%; animation-duration: 18s; animation-delay:  0s;  font-size: 30px; }
+.ambient-leaves span:nth-child(2)  { left: 20%; animation-duration: 24s; animation-delay: -4s;  font-size: 22px; }
+.ambient-leaves span:nth-child(3)  { left: 36%; animation-duration: 28s; animation-delay: -11s; font-size: 36px; }
+.ambient-leaves span:nth-child(4)  { left: 52%; animation-duration: 22s; animation-delay: -2s;  font-size: 26px; }
+.ambient-leaves span:nth-child(5)  { left: 66%; animation-duration: 26s; animation-delay: -9s;  font-size: 32px; }
+.ambient-leaves span:nth-child(6)  { left: 80%; animation-duration: 20s; animation-delay: -15s; font-size: 28px; }
+.ambient-leaves span:nth-child(7)  { left: 92%; animation-duration: 28s; animation-delay: -6s;  font-size: 22px; }
 
 @keyframes leaf-drift {
-  0%   { transform: translate3d(0, -10vh, 0) rotate(0deg);     opacity: 0;   }
-  10%  { opacity: 0.55; }
-  50%  { transform: translate3d(40px, 55vh, 0) rotate(180deg); opacity: 0.45; }
-  90%  { opacity: 0.4;  }
+  0%   { transform: translate3d(0, -10vh, 0) rotate(0deg);     opacity: 0;    }
+  8%   { opacity: 0.75; }
+  50%  { transform: translate3d(40px, 55vh, 0) rotate(180deg); opacity: 0.65; }
+  92%  { opacity: 0.55;  }
   100% { transform: translate3d(-20px, 115vh, 0) rotate(360deg); opacity: 0; }
 }
 
@@ -184,7 +185,8 @@ h3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s-5);
+  flex-wrap: wrap;
+  gap: var(--s-4);
   padding: var(--s-3) var(--s-4);
   background: var(--cream-paper);
   border: 1px solid var(--mute-soft);
@@ -200,6 +202,16 @@ h3 {
   justify-content: flex-end;
 }
 
+@media (max-width: 640px) {
+  .app-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+  .brand { align-self: center; }
+  .app-header-actions { justify-content: center; }
+}
+
 .brand {
   display: flex;
   align-items: baseline;
@@ -209,6 +221,8 @@ h3 {
   font-weight: 900;
   line-height: 1;
   letter-spacing: -1px;
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 
 .brand span:last-child {
